@@ -1,0 +1,17 @@
+# /etc/systemd/system/greenhouse-alerts.service
+# Pro Enough Guide to Embedded Electronics, Section 25.
+[Unit]
+Description=Greenhouse MQTT alert service
+After=network-online.target mosquitto.service
+Wants=network-online.target
+
+[Service]
+User=sam
+WorkingDirectory=/home/sam/greenhouse
+EnvironmentFile=/home/sam/greenhouse/alerts.env
+ExecStart=/home/sam/greenhouse/.venv/bin/python /home/sam/greenhouse/alerts.py --host localhost
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,19 @@
+# /opt/zigbee2mqtt/data/configuration.yaml (Zigbee2MQTT 2.x). Section 28.
+mqtt:
+  base_topic: zigbee2mqtt
+  server: mqtt://localhost:1883
+  user: '!secret.yaml user'
+  password: '!secret.yaml password'
+serial:
+  port: /dev/serial/by-id/usb-EXAMPLE_Zigbee_Adapter_0001-if00-port0   # yours differs
+  adapter: ember          # Silicon Labs EFR32 sticks; TI CC2652/CC1352 sticks use zstack
+advanced:
+  channel: 25             # clear of Wi-Fi channels 1, 6 and 11
+  network_key: GENERATE
+  pan_id: GENERATE
+  ext_pan_id: GENERATE
+frontend:
+  enabled: true
+  port: 8080
+homeassistant:
+  enabled: true           # publish discovery messages so Home Assistant sees every device
