@@ -822,7 +822,7 @@ The **I2C scanner** is the first thing to run when a sensor doesn't respond. It 
 ```cpp
 for (uint8_t addr = 0x08; addr <= 0x77; addr++) {
   Wire.beginTransmission(addr);
-  if (Wire.endTransmission() == 0) Serial.printf("found 0x%02X\n", addr);
+  if (Wire.endTransmission() == 0) { Serial.print("found 0x"); Serial.println(addr, HEX); }
 }
 ```
 
@@ -1489,7 +1489,7 @@ A temperature sensor in direct sun reads the temperature of its own box, not the
 
 If you prefer Python, `code/micropython/climate_node.py` does the same job on an ESP32 or Pico 2 W in about 60 lines with `umqtt.simple` and `machine.deepsleep()`, using an analog TMP36-type sensor to stay dependency-free. Swap in a BME280 driver from micropython-lib or a community package for humidity.
 
-> **Try It Yourself (10 mins):** Change the climate node's sleep from 5 minutes to 1 minute and estimate the new battery life with the formula from Section 18 (awake 2 s at 80 mA, asleep 15 µA, 2,000 mAh). Then decide: does Priya need 1-minute data for a greenhouse? What would you choose, and why?
+> **Try It Yourself (10 mins):** Change the climate node's sleep from 5 minutes to 1 minute and estimate the new battery life with the formula from Section 18 (awake 2 s at 80 mA, asleep 15 µA, 2,000 mAh). Then decide: does Priya need 1-minute data for a greenhouse? What would you choose, and why? Answer in Appendix D.
 
 ### 27. The Bench Node and the RS-485 Modbus Soil Probe
 
@@ -1540,7 +1540,7 @@ Low-cost probes report "volumetric water content," but their accuracy depends on
 > [!TIP]
 > **Log raw numbers too.** Store the raw register values alongside the converted ones for the first few weeks. If you later discover the scale factor is wrong, you can fix history instead of throwing it away.
 
-> **Try It Yourself (10 mins):** A second probe arrives, factory-set to address 1, the same as the first. Using the probe's manual (or a typical one: many use a write to a holding register to change the address), describe the procedure to give it address 2 safely, and explain why you must do it with only that probe connected.
+> **Try It Yourself (10 mins):** A second probe arrives, factory-set to address 1, the same as the first. Using the probe's manual (or a typical one: many use a write to a holding register to change the address), describe the procedure to give it address 2 safely, and explain why you must do it with only that probe connected. Answer in Appendix D.
 
 ### 28. The Zigbee Sensors: Coordinator, Zigbee2MQTT and an ESP32-H2 Node
 
