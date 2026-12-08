@@ -45,9 +45,14 @@ int readHolding(uint8_t id, uint16_t start, uint16_t count, uint16_t* out) {
   uint32_t t0 = millis();
   while (n < want && millis() - t0 < 200) if (Serial2.available()) r[n++] = Serial2.read();
   if (n == 0) return -1;
-  if (n >= 5 && (r[1] & 0x80)) return -100 - r[2];
+  if (n >= 5 && (r[1] & 0x80)) {
+    if (crc16(r, 3) != (uint16_t)(r[3] | (r[4] << 8))) return -3;
+    if (r[0] != id) return -4;
+    return -100 - r[2];
+  }
   if (n < want) return -2;
   if (crc16(r, n - 2) != (uint16_t)(r[n - 2] | (r[n - 1] << 8))) return -3;
+  if (r[0] != id || r[1] != 0x03 || r[2] != 2 * count) return -4;
   for (uint16_t i = 0; i < count; i++) out[i] = (r[3 + 2 * i] << 8) | r[4 + 2 * i];
   return count;
 }

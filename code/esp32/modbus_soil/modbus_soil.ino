@@ -41,7 +41,12 @@ int readHolding(uint8_t id, uint16_t start, uint16_t count, uint16_t* out) {
     if (Serial2.available()) resp[n++] = Serial2.read();
   }
   if (n == 0) return -1;                             // timeout: wiring, A/B swap, baud, id
-  if (n >= 5 && (resp[1] & 0x80)) return -100 - resp[2];   // Modbus exception code
+  if (n >= 5 && (resp[1] & 0x80)) {                  // possible 5-byte Modbus exception frame
+    uint16_t got = resp[3] | (resp[4] << 8);
+    if (crc16(resp, 3) != got) return -3;            // CRC error, not a valid exception
+    if (resp[0] != id) return -4;
+    return -100 - resp[2];                           // verified Modbus exception code
+  }
   if (n < expected) return -2;                       // short frame
   uint16_t got = resp[n - 2] | (resp[n - 1] << 8);
   if (crc16(resp, n - 2) != got) return -3;          // CRC error: noise, termination
