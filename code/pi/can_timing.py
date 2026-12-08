@@ -8,12 +8,14 @@ Pro Enough Guide to Embedded Electronics, Section 22.
 import sys
 
 
-def solutions(f_clk: int, bitrate: int, target_sp: float = 0.875):
+def solutions(f_clk: int, bitrate: int, target_sp: float = 0.875, even_only: bool = True):
     """Yield (prescaler, total_tq, tseg1, tseg2, sample_point) for exact rates.
 
     One bit = 1 sync tq + TSEG1 (prop + phase1) + TSEG2 (phase2) time quanta.
+    Both MCP2515 (TQ = 2*(BRP+1)/FOSC) and classic ESP32 TWAI require even prescalers (2..128).
     """
-    for brp in range(1, 129):
+    step = 2 if even_only else 1
+    for brp in range(step, 129, step):
         tq_per_bit, rem = divmod(f_clk, brp * bitrate)
         if rem or not 8 <= tq_per_bit <= 25:
             continue
