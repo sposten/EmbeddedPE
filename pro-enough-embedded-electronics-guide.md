@@ -1325,6 +1325,7 @@ topic write greenhouse/climate-1/#
 topic read greenhouse/ota/climate-1
 
 user bench-1
+topic write greenhouse/bench-1/#
 topic write greenhouse/soil-1/#
 topic write greenhouse/pump-1/state
 topic read greenhouse/pump-1/set
