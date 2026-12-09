@@ -78,10 +78,15 @@ void setup() {
   mqtt.publish("greenhouse/" NODE_ID "/status", "online", true);
 
   char json[160];
-  snprintf(json, sizeof(json),
-           "{\"t\":%.2f,\"rh\":%.1f,\"p\":%.1f,\"boot\":%lu,\"rssi\":%d,\"fw\":\"%s\",\"ok\":%s}",
-           t, h, p, (unsigned long)bootCount, WiFi.RSSI(), FW_VERSION,
-           sensorOk ? "true" : "false");
+  if (sensorOk) {
+    snprintf(json, sizeof(json),
+             "{\"t\":%.2f,\"rh\":%.1f,\"p\":%.1f,\"boot\":%lu,\"rssi\":%d,\"fw\":\"%s\",\"ok\":true}",
+             t, h, p, (unsigned long)bootCount, WiFi.RSSI(), FW_VERSION);
+  } else {
+    snprintf(json, sizeof(json),
+             "{\"t\":null,\"rh\":null,\"p\":null,\"boot\":%lu,\"rssi\":%d,\"fw\":\"%s\",\"ok\":false}",
+             (unsigned long)bootCount, WiFi.RSSI(), FW_VERSION);
+  }
   mqtt.publish("greenhouse/" NODE_ID "/climate", json);
   Serial.println(json);
 
@@ -93,8 +98,12 @@ void setup() {
   if (otaUrl.length() > 0) {
     Serial.println("OTA requested: " + otaUrl);
     mqtt.publish("greenhouse/" NODE_ID "/ota", "updating");
+    mqtt.loop();
+    delay(50);                                                 // flush status before closing MQTT
+    mqtt.disconnect();
+    WiFiClient otaNet;
     httpUpdate.rebootOnUpdate(true);
-    t_httpUpdate_return r = httpUpdate.update(net, otaUrl);   // reboots on success
+    t_httpUpdate_return r = httpUpdate.update(otaNet, otaUrl); // reboots on success
     Serial.printf("OTA result %d: %s\n", r, httpUpdate.getLastErrorString().c_str());
   }
 
