@@ -744,10 +744,10 @@ The world is analog; your chip is digital. The **ADC** (analog-to-digital conver
 
 #### The ADC
 
-An ADC measures a voltage and returns a number. An $n$-bit ADC divides its range into $2^n$ steps:
+An ADC measures a voltage and returns an integer from $0$ to $2^n - 1$. An $n$-bit ADC divides its range into $2^n$ steps of size $1\ \text{LSB} = V_{\text{ref}} / 2^n$:
 
 $$
-\text{reading} = \frac{V_{\text{in}}}{V_{\text{ref}}} \times (2^n - 1)
+\text{reading} = \left\lfloor \frac{V_{\text{in}}}{V_{\text{ref}}} \times 2^n \right\rfloor \quad (\text{clamped to } 2^n - 1)
 $$
 
 A 12-bit ADC (ESP32, Pico) over 3.3 V has steps (one **LSB**, least significant bit) of about 0.8 mV. A 10-bit Arduino UNO R3 over 5 V: about 4.9 mV.
@@ -2407,7 +2407,7 @@ By section number. Open-ended exercises are omitted. The calculations can be che
 - **Section 6.** With $R_1$ = 10 kΩ: 15 kΩ gives 3.00 V, 18 kΩ gives 3.21 V, 20 kΩ gives 3.33 V. With three 10 kΩ resistors: one on top, two in series (20 kΩ) on the bottom: $5 \times 20/30 = 3.33$ V.
 - **Section 8.** LDO: $(12 - 3.3) \times 0.080 = 0.70$ W of heat, and 0.96 W drawn from the 12 V supply. Buck at 90%: output 0.264 W, input about 0.29 W, losing only about 0.03 W. The buck is far better: a third of the input power and almost no heat.
 - **Section 9.** The IRLZ44N is a logic-level part with $R_{DS(on)}$ specified at gate voltages of 4–5 V (tens of milliohms); the IRF540N is specified only at 10 V and isn't suitable for direct 3.3 V drive. Neither is specified at 3.3 V, so at 3.3 V both are outside their guaranteed table. Small parts such as the AO3400-class are specified at $V_{GS}$ = 2.5 V and switch fully from a 3.3 V GPIO.
-- **Section 16.** (a) $5/1023 \approx 4.9$ mV. (b) Keep the ratio below about 0.2: 100 kΩ over 22 kΩ gives $14.4 \times 22/122 \approx 2.60$ V at the pin and draws $14.4/122\ \text{k}\Omega \approx 118\ \mu$A. (47 kΩ over 10 kΩ also works: 2.53 V, about 250 µA.) Add 100 nF from the pin to ground for the ADC.
+- **Section 16.** (a) $5/1024 \approx 4.9$ mV (4.88 mV). (b) Keep the ratio below about 0.2: 100 kΩ over 22 kΩ gives $14.4 \times 22/122 \approx 2.60$ V at the pin and draws $14.4/122\ \text{k}\Omega \approx 118\ \mu$A. (47 kΩ over 10 kΩ also works: 2.53 V, about 250 µA.) Add 100 nF from the pin to ground for the ADC.
 - **Section 17.** (a) 10 bits / 115,200 ≈ 86.8 µs. (b) $R_{max} = 300\ \text{ns}/(0.8473 \times 100\ \text{pF}) \approx 3.5\ \text{k}\Omega$, so use 3.3 kΩ or less (and at least about 1 kΩ for a 3 mA sink at 0.4 V).
 - **Section 18.** Average $= (90 \times 1.2 + 0.025 \times 598.8)/600 \approx 0.205$ mA, so about 528 days. Halving awake time: 0.115 mA, about 940 days. Halving sleep current: 0.192 mA, about 560 days. Awake time wins by far.
 - **Section 19.** (a) 60 Ω; with a third terminator, 40 Ω. (b) $5 \times 60/(680 + 60 + 680) \approx 0.21$ V = 211 mV: just above the 200 mV threshold, with little margin. Smaller bias resistors (560 Ω gives about 254 mV) or a transceiver with built-in fail-safe receivers add margin.
