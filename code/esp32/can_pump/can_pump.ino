@@ -57,8 +57,10 @@ void loop() {
     tx.data[3] = 0;                                 // fault bits
     twai_transmit(&tx, pdMS_TO_TICKS(10));
 
-    twai_status_info_t s;
-    twai_get_status_info(&s);
-    if (s.state == TWAI_STATE_BUS_OFF) twai_initiate_recovery();   // see Section 33
+    twai_status_info_t s = {};
+    if (twai_get_status_info(&s) == ESP_OK) {
+      if (s.state == TWAI_STATE_BUS_OFF) twai_initiate_recovery();   // see Section 33
+      else if (s.state == TWAI_STATE_STOPPED) twai_start();          // recovery finished: restart
+    }
   }
 }
