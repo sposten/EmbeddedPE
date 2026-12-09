@@ -1165,7 +1165,7 @@ Many cheap modules include a 120 Ω terminator (sometimes on a jumper). Only the
 
 #### ESP32: TWAI
 
-Espressif calls its CAN controller **TWAI** (two-wire automotive interface), for trademark reasons; it's classic CAN 2.0 compatible on most ESP32 chips, and on the ESP32-C5 it also supports CAN FD through ESP-IDF's newer TWAI driver. You connect any GPIO to the transceiver's D (TX) and R (RX) pins. The pump controller in Part 5 uses the ESP-IDF TWAI driver directly from an Arduino sketch:
+Espressif calls its CAN controller **TWAI** (two-wire automotive interface), for trademark reasons; it's classic CAN 2.0 compatible on most ESP32 chips, and on the ESP32-C5 it also supports CAN FD through ESP-IDF's newer `esp_twai.h` driver. You connect any GPIO to the transceiver's D (TX) and R (RX) pins. The pump controller in Part 5 uses the classic `driver/twai.h` API directly from an Arduino sketch for simplicity and compatibility across Arduino-ESP32 3.x and 4.x (ESP-IDF 5.5+/6.x emits a deprecation warning pointing to `esp_twai.h`, which new ESP-IDF projects should adopt):
 
 ```cpp
 #include "driver/twai.h"
