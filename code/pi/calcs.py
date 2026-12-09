@@ -60,7 +60,7 @@ for rb in (560, 680, 1000):
     vab = 5.0 * r_term / (rb + r_term + rb)
     print(f"  5 V bias, {rb} ohm pull-up/down, 60 ohm bus: idle A-B = {vab*1e3:.0f} mV")
 
-print("§20 Modbus at 9600 baud 8N1-equivalent 11-bit chars")
+print("§20 Modbus at 9600 baud (11-bit RTU chars: 8E1 or 8N2)")
 c = 11 / 9600
 print(f"  char {c*1e3:.3f} ms, 3.5 chars {3.5*c*1e3:.2f} ms; "
       f"request+reply for 3 registers = {(8 + 11) * c * 1e3:.1f} ms on the wire")
