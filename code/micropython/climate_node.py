@@ -20,8 +20,12 @@ if hasattr(adc, "atten"):
 
 
 def read_temp_c():
-    # TMP36: 10 mV per degree C with a 500 mV offset. read_uv() returns calibrated microvolts.
-    uv = sum(adc.read_uv() for _ in range(16)) // 16
+    # TMP36: 10 mV per degree C with a 500 mV offset.
+    # ESP32 provides calibrated read_uv(); RP2 (Pico 2 W) uses read_u16() against 3.3 V.
+    if hasattr(adc, "read_uv"):
+        uv = sum(adc.read_uv() for _ in range(16)) // 16
+    else:
+        uv = sum(adc.read_u16() for _ in range(16)) * 3_300_000 // (16 * 65535)
     return (uv / 1000 - 500) / 10
 
 
@@ -45,11 +49,15 @@ def main():
             c = MQTTClient(NODE, secrets.MQTT_HOST, user=secrets.MQTT_USER,
                            password=secrets.MQTT_PASSWORD, keepalive=30)
             c.connect()
-            c.publish(b"greenhouse/%s/climate" % NODE,
-                      json.dumps({"t": round(temp, 2), "rssi": wlan.status("rssi")}))
+            topic = f"greenhouse/{NODE}/climate".encode()
+            payload = json.dumps({"t": round(temp, 2), "rssi": wlan.status("rssi")}).encode()
+            c.publish(topic, payload)
             c.disconnect()
         except OSError as e:
             print("MQTT error", e)
+        wlan.disconnect()
+        wlan.active(False)
+        time.sleep_ms(50)                  # let CYW43/Wi-Fi settle before deep sleep
     machine.deepsleep(SLEEP_MS)            # wakes by resetting and running main.py again
 
 
